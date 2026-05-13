@@ -1,21 +1,18 @@
-const sqlite3 = require("sqlite3").verbose();
+const Database = require("better-sqlite3");
 const path = require("path");
 
 const dbPath = path.join(__dirname, "terdujournal.db");
 
-const db = new sqlite3.Database(dbPath, (err) => {
-  if (err) {
-    console.error(err.message);
-  } else {
-    console.log("Connected to SQLite database.");
-  }
-});
+// Create database connection
+const db = new Database(dbPath);
+
+console.log("Connected to SQLite database.");
 
 // Enable foreign keys
-db.run("PRAGMA foreign_keys = ON");
+db.pragma("foreign_keys = ON");
 
 // Create users table
-db.run(`
+db.prepare(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
@@ -23,10 +20,10 @@ db.run(`
     password TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )
-`);
+`).run();
 
 // Create messages table
-db.run(`
+db.prepare(`
   CREATE TABLE IF NOT EXISTS messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -34,6 +31,6 @@ db.run(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   )
-`);
+`).run();
 
 module.exports = db;
